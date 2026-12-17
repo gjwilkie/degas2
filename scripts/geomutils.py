@@ -5,6 +5,33 @@ import scipy.interpolate as interp
 class Geometry():
     pass
 
+def get_trifile_data(basename):
+    wallnodes = np.array([],dtype=int)
+    with open(basename+".node","r") as f:
+        line = f.readline().split()
+        Nnode = int(line[0])
+        rz = np.zeros([Nnode,2])
+        for i in range(0,Nnode):
+            line = f.readline().split()
+            rz[i,0] = float(line[1])
+            rz[i,1] = float(line[2])
+            wallflag = int(line[3])
+            if wallflag:
+                wallnodes = np.append(wallnodes,i)
+    with open(basename+".ele","r") as f:
+        line = f.readline().split()
+        Ntri = int(line[0])
+        conn = np.zeros([Ntri,3],dtype=int)
+        for i in range(0,Ntri):
+            line = f.readline().split()
+            for j in range(0,3):
+                conn[i,j] = int(line[j+1])
+    if np.min(conn) == 1:
+        conn -= 1
+    return rz, conn, wallnodes
+
+
+
 def get_next_data(f,ndat,ndat_per_line=5,ncol_per_dat=16):
     data = []
     for idat in range(0,ndat):

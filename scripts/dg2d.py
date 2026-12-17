@@ -352,7 +352,7 @@ class DG2D:
         dR = Rmax-Rmin
         dZ = Zmax-Zmin
         if self.symmetry == "cylindrical":
-            self.Rbounds = [max(0.005,0.5*Rmin),Rmax+0.5*dR]
+            self.Rbounds = [max( min(0.5*aux_thickness,0.001),0.5*Rmin),Rmax+0.5*dR]
             self.Zbounds = [Zmin - 0.5*dZ, Zmax + 0.5*dZ]
         else:
             self.Rbounds = [Rmin-0.5*dR,Rmax+0.5*dR]
@@ -1348,7 +1348,7 @@ def write_dg2d_input_from_single_wall(wallfile_name,material,recyc,walltemp=300.
     else:
         return polys,wall
 
-def refine_limiter(r_in,z_in,maxdist):
+def refine_limiter(r_in,z_in,maxdist,cycle=True):
     """
     Method that refines a polygon to have more points. Useful for increasing resolution at the wall. Currently the only way to refine a triangulation.
 
@@ -1390,7 +1390,7 @@ def refine_limiter(r_in,z_in,maxdist):
                 for j in range(0,2**ndiv-1):
                     rnew.append(rnew[-1]+dist*unit[0])
                     znew.append(znew[-1]+dist*unit[1])
-    return rnew, znew
+    return np.array(rnew), np.array(znew)
 
 def refine_limiter_interp(r, z, maxdist):
     """ Alternative method using interpolation to refine the limiter.

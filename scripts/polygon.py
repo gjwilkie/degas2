@@ -491,6 +491,7 @@ class Polygon:
 #            newvertices.append(Vertex(firstid+i,v1.coords[0]+thickness*np.cos(alpha),v1.coords[1]+thickness*np.sin(alpha)))
             newvertices.append(Vertex(firstid+i,v1.coords[0]+thickness*outward[0],v1.coords[1]+thickness*outward[1]))
             outpoly.add_vertex(newvertices[-1])
+            #print(newvertices[-1].coords)
 
         # Reorder outpoly so that it starts with the appropriate segment
         

@@ -265,12 +265,11 @@ class DG2D:
         dR = Rmax-Rmin
         dZ = Zmax-Zmin
         if self.symmetry == "cylindrical":
-            self.Rbounds = [max(0.005,0.5*Rmin),Rmax+0.5*dR]
+            self.Rbounds = [max( min(0.5*aux_thickness,0.001),0.5*Rmin),Rmax+0.5*dR]
             self.Zbounds = [Zmin - 0.5*dZ, Zmax + 0.5*dZ]
         else:
             self.Rbounds = [Rmin-0.5*dR,Rmax+0.5*dR]
             self.Zbounds = [Zmin - 0.5*dZ, Zmax + 0.5*dZ]
-
 
         # Write header
         f = open(self.infile_name,"w")
@@ -284,7 +283,7 @@ class DG2D:
         for poly in self.polys:
             write_internal_polygon(poly)
         
-        if True:
+        if aux_thickness > 0.0:
             aux_polys, outpoly, newvertices = self.wallpoly.build_aux_wall_polygons(self.vertex_list[-1].id+1,aux_thickness)
             self.outerpoly = outpoly
 
@@ -1163,7 +1162,7 @@ def write_dg2d_input_from_single_wall(wallfile_name,material,recyc,walltemp=300.
     else:
         return polys,wall
 
-def refine_limiter(r_in,z_in,maxdist):
+def refine_limiter(r_in,z_in,maxdist,cycle=True):
     """
     Method that refines a polygon to have more points. Useful for increasing resolution at the wall. Currently the only way to refine a triangulation.
 
@@ -1205,7 +1204,7 @@ def refine_limiter(r_in,z_in,maxdist):
                 for j in range(0,2**ndiv-1):
                     rnew.append(rnew[-1]+dist*unit[0])
                     znew.append(znew[-1]+dist*unit[1])
-    return rnew, znew
+    return np.array(rnew), np.array(znew)
 
 
 def generateGeometryFromEFITfile(efitfile,mat,recyc_coef=1.0,Twall=300.0,wfilename="wallfile.txt",clockwise=False,dlim_max=0.05):
